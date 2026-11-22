@@ -6,7 +6,7 @@
 #include <cstddef>
 
 /**
- * @brief Cola dinámica genérica (FIFO) implementada sin STL con Regla de Tres.
+ Cola dinámica genérica (FIFO) implementada con Regla de Tres.
  */
 template <typename T>
 class Cola {
@@ -34,7 +34,7 @@ public:
         }
     }
 
-    // Operador de asignación (Regla de Tres)
+    // Operador de asignación 
     Cola& operator=(const Cola& otra) {
         if (this != &otra) {
             limpiar();
@@ -47,7 +47,7 @@ public:
         return *this;
     }
 
-    // Destructor (Regla de Tres)
+    // Destructor 
     ~Cola() { limpiar(); }
 
     // Inserta un elemento al final de la cola
@@ -92,7 +92,7 @@ public:
 };
 
 /**
- * @brief Montículo binario de mínimos (Cola de Prioridad) implementado sin STL.
+  Cola de Prioridad
  */
 template <typename T>
 class MinHeap {
@@ -186,7 +186,7 @@ public:
 };
 
 /**
- * @brief Tabla Hash con encadenamiento separado para registrar estados cerrados en O(1).
+ Tabla Hash con encadenamiento separado para registrar estados cerrados en O(1).
  */
 class TablaHashEstados {
 private:
@@ -255,4 +255,4 @@ public:
     }
 };
 
-#endif#pragma once
+#endif
