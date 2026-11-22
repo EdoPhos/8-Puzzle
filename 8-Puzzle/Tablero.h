@@ -41,5 +41,5 @@ public:
 	bool operator==(const Tablero& otro)const;
 	bool operator!=(const Tablero& otro)const;
 };
-#endif // !TABLERO_H
+#endif 
 
