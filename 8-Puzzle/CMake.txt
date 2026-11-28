@@ -1,0 +1,71 @@
+cmake_minimum_required(VERSION 3.16)
+project(8_Puzzle_AStar LANGUAGES CXX)
+
+# Estándar C++17 requerido
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+set(SOURCES
+    main.cpp
+    Tablero.cpp
+    SolucionadorAStar.cpp
+    GestorPuntuaciones.cpp
+    ModosJuego.cpp
+)
+
+set(HEADERS
+    Tablero.h
+    Estructuras.h
+    SolucionadorAStar.h
+    GestorPuntuaciones.h
+    ModosJuego.h
+)
+
+add_executable(8-Puzzle ${SOURCES} ${HEADERS})
+
+# Detección automática de Allegro 5 instalado por NuGet en Visual Studio (x64)
+file(GLOB ALLEGRO_NUGET_DIR "${CMAKE_CURRENT_SOURCE_DIR}/packages/Allegro.*")
+
+if(ALLEGRO_NUGET_DIR)
+    target_include_directories(8-Puzzle PRIVATE "${ALLEGRO_NUGET_DIR}/build/native/include")
+    file(GLOB ALLEGRO_LIB_DIRS
+        "${ALLEGRO_NUGET_DIR}/build/native/x64/lib"
+        "${ALLEGRO_NUGET_DIR}/build/native/*/x64/lib"
+    )
+    file(GLOB ALLEGRO_BIN_DIRS
+        "${ALLEGRO_NUGET_DIR}/build/native/x64/bin"
+        "${ALLEGRO_NUGET_DIR}/build/native/*/x64/bin"
+    )
+    target_link_directories(8-Puzzle PRIVATE ${ALLEGRO_LIB_DIRS})
+    target_link_libraries(8-Puzzle PRIVATE
+        allegro
+        allegro_primitives
+        allegro_font
+        allegro_ttf
+    )
+    # Copiar DLLs de Allegro al directorio del ejecutable tras compilar
+    foreach(BIN_DIR ${ALLEGRO_BIN_DIRS})
+        file(GLOB ALLEGRO_DLLS "${BIN_DIR}/*.dll")
+        foreach(DLL ${ALLEGRO_DLLS})
+            add_custom_command(TARGET 8-Puzzle POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different "${DLL}" $<TARGET_FILE_DIR:8-Puzzle>
+            )
+        endforeach()
+    endforeach()
+else()
+    # Respaldo para instalaciones globales de Allegro 5 (vcpkg / sistema)
+    find_package(Allegro CONFIG REQUIRED)
+    target_link_libraries(8-Puzzle PRIVATE
+        Allegro::allegro
+        Allegro::allegro_primitives
+        Allegro::allegro_font
+        Allegro::allegro_ttf
+    )
+endif()
+
+# Copiar la tipografía arial.ttf junto al ejecutable generado
+add_custom_command(TARGET 8-Puzzle POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    "${CMAKE_CURRENT_SOURCE_DIR}/arial.ttf"
+    $<TARGET_FILE_DIR:8-Puzzle>
+)
